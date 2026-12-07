@@ -30,7 +30,15 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown, tim
   }
 }
 
+export interface Health {
+  ok: boolean;
+  active: boolean;
+  ai: boolean;
+  llm: string;
+}
+
 const serverApi = {
+  health: () => call<Health>("GET", "health", undefined, 4000),
   start: () => call<SessionView>("POST", "session/start"),
   get: (id: string) => call<SessionView>("GET", `session/${id}`),
   configure: (id: string, input: ConfigureInput) => call<SessionView>("POST", `session/${id}/configure`, input),

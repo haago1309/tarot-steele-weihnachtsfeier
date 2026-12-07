@@ -12,7 +12,8 @@ const DECK_THICK = 0.008;
 const LOOK_AT = new THREE.Vector3(0, 0.15, 0);
 /** Fläche für das Lege-Muster (Weltkoordinaten) */
 const AREA = { w: 2.9, h: 2.25, cy: 1.02 };
-const FALLBACK_OFF = new URLSearchParams(location.search).get("fallback") === "off";
+// In der Cloud-Vorschau (Demo) kein FPS-Fallback: Dort bremst der Vorschau-Rahmen die Bildrate, nicht die Steele.
+const FALLBACK_OFF = new URLSearchParams(location.search).get("fallback") === "off" || import.meta.env.VITE_DEMO === "1";
 
 export function Scene3D(props: StageProps & { onDecline: () => void }) {
   return (
@@ -25,8 +26,8 @@ export function Scene3D(props: StageProps & { onDecline: () => void }) {
     >
       {/* FPS-Wächter: dauerhaft unter ~30 fps → automatischer 2D-Fallback. ?fallback=off schaltet ihn ab. */}
       {!FALLBACK_OFF && <PerformanceMonitor bounds={() => [30, 55]} flipflops={2} onFallback={props.onDecline} />}
-      <color attach="background" args={["#04060d"]} />
-      <fog attach="fog" args={["#04060d", 9, 30]} />
+      <color attach="background" args={["#0e0806"]} />
+      <fog attach="fog" args={["#0e0806", 9, 30]} />
       <CameraRig withPanel={props.withPanel} />
       <Observatory />
       <Suspense fallback={null}>
@@ -96,41 +97,37 @@ function Observatory() {
 
   return (
     <>
-      <ambientLight intensity={0.3} color="#8ea6ff" />
-      <directionalLight position={[-4, 8, 3]} intensity={1.6} color="#c9d6ff" />
-      <pointLight position={[0, 0.6, 2.8]} intensity={4} distance={8} color="#8f7bff" />
+      <ambientLight intensity={0.32} color="#ffcf9a" />
+      <directionalLight position={[-4, 8, 3]} intensity={1.1} color="#ffd9a8" />
+      <pointLight position={[0, 0.6, 2.8]} intensity={4} distance={8} color="#ff9a4a" />
       <pointLight position={[0, -0.6, 1.2]} intensity={3} distance={4} color="#ffd27a" />
 
-      <Stars radius={60} depth={30} count={2500} factor={3} saturation={0} fade speed={0.4} />
-      <Sparkles count={60} scale={[6, 5, 4]} position={[0, 0.8, 0]} size={2.2} speed={0.25} color="#cfe0ff" />
-
-      <mesh position={[2.8, 5.6, -18]}>
-        <sphereGeometry args={[1.0, 32, 32]} />
-        <meshBasicMaterial color="#e8ecff" fog={false} />
-      </mesh>
+      <Stars radius={60} depth={30} count={1200} factor={2.5} saturation={0} fade speed={0.3} />
+      {/* Sanftes Schneeglitzern */}
+      <Sparkles count={70} scale={[7, 6, 4]} position={[0, 1, 0]} size={2} speed={0.18} color="#fff1d6" opacity={0.7} />
 
       <group position={[0, -1.6, -3]}>
         {[0, 1, 2, 3, 4].map((i) => (
           <mesh key={i} rotation={[0, (i / 5) * Math.PI, 0]}>
             <torusGeometry args={[9, 0.05, 8, 96, Math.PI]} />
-            <meshStandardMaterial color="#2a3354" emissive="#1a2250" emissiveIntensity={0.6} metalness={0.6} roughness={0.4} />
+            <meshStandardMaterial color="#6b4a22" emissive="#3a1a08" emissiveIntensity={0.5} metalness={0.7} roughness={0.4} />
           </mesh>
         ))}
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <torusGeometry args={[9, 0.08, 8, 128]} />
-          <meshStandardMaterial color="#2a3354" emissive="#28306a" emissiveIntensity={0.5} />
+          <meshStandardMaterial color="#6b4a22" emissive="#3a1a08" emissiveIntensity={0.5} />
         </mesh>
       </group>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.62, -2]}>
         <circleGeometry args={[14, 64]} />
-        <meshStandardMaterial color="#0d1020" roughness={0.95} />
+        <meshStandardMaterial color="#1c0b0c" roughness={0.95} />
       </mesh>
 
       <group position={[0, -1.6, 0.7]}>
         <mesh position={[0, 0.25, 0]}>
           <cylinderGeometry args={[1.5, 1.6, 0.2, 48]} />
-          <meshStandardMaterial color="#1b1f33" roughness={0.6} metalness={0.2} />
+          <meshStandardMaterial color="#4a1420" roughness={0.9} metalness={0.05} />
         </mesh>
         <mesh position={[0, 0.36, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[1.25, 1.32, 64]} />
@@ -138,12 +135,19 @@ function Observatory() {
         </mesh>
       </group>
 
+      {/* Kerzen im Kreis statt Kristallen */}
       <group ref={group}>
         {crystals.map((c, i) => (
-          <mesh key={i} position={c.pos} rotation={[0.3, c.rot, 0.15]} scale={[c.scale * 0.6, c.scale * 1.8, c.scale * 0.6]}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial color="#9fb6ff" emissive="#4a3fbf" emissiveIntensity={0.55} metalness={0.1} roughness={0.15} transparent opacity={0.75} flatShading />
-          </mesh>
+          <group key={i} position={c.pos} scale={c.scale}>
+            <mesh position={[0, 0.6, 0]}>
+              <cylinderGeometry args={[0.18, 0.2, 1.2, 16]} />
+              <meshStandardMaterial color="#efe3c8" roughness={0.8} />
+            </mesh>
+            <mesh position={[0, 1.32, 0]} scale={[1, 1.8, 1]}>
+              <sphereGeometry args={[0.09, 12, 12]} />
+              <meshBasicMaterial color="#ffc46b" />
+            </mesh>
+          </group>
         ))}
       </group>
     </>

@@ -4,15 +4,14 @@
  * kommt die Deutung von Claude (auf dem Konto der betrachtenden Person); sonst lokaler Fallback.
  */
 import {
-  GROUP_MAX,
   GROUP_MIN,
   SPREADS,
   TIMEOUTS,
   buildReadingPrompt,
-  cleanName,
-  cleanTheme,
   drawSpread,
   fallbackReading,
+  findTag,
+  guardReading,
   parseReading,
   type ConfigureInput,
   type Interpretation,
@@ -31,6 +30,8 @@ type SampleFn = ((input: string, opts?: Record<string, unknown>) => Promise<{ te
 
 let samplePromise: Promise<SampleFn | null> | null = null;
 function getSample(): Promise<SampleFn | null> {
+  // VITE_DEMO_AI=0: Vorschau ganz ohne KI (nur klassische Deutung)
+  if (import.meta.env.VITE_DEMO_AI === "0") return Promise.resolve(null);
   const c = (window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude;
   if (!c?.use) return Promise.resolve(null);
   samplePromise ??= c.use("sample").then((s) => (s as SampleFn | null) ?? null).catch(() => null);
@@ -71,14 +72,15 @@ const view = (s: S): SessionView => {
 };
 const wait = <T>(v: T, ms = 120) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
-async function interpretWithClaude(input: ReadingInput): Promise<Interpretation> {
+async function interpretWithClaude(input: ReadingInput, useAi: boolean): Promise<Interpretation> {
+  if (!useAi) return wait(fallbackReading(input), 300);
   const sample = await getSample();
   if (!sample) return wait(fallbackReading(input), 1200);
   const p = buildReadingPrompt(input);
   try {
     const value = await sample.json(`${p.system}\n\n${p.user}`, { cache: false });
     const parsed = parseReading(value, input.cards.length);
-    if (parsed) return { ...parsed, source: "llm" };
+    if (parsed) return guardReading(parsed, input).reading;
   } catch {
     /* not_granted, rate_limited, … → Fallback */
   }
@@ -86,6 +88,7 @@ async function interpretWithClaude(input: ReadingInput): Promise<Interpretation>
 }
 
 export const demoApi = {
+  health: async () => ({ ok: true, active: !!current, ai: import.meta.env.VITE_DEMO_AI !== "0", llm: "demo" }),
   start: async () => {
     const t = Date.now();
     current = {
@@ -93,8 +96,8 @@ export const demoApi = {
       phase: "setup",
       spread: null,
       theme: null,
-      name: null,
-      names: [],
+      people: 0,
+      ai: false,
       cards: null,
       deadline: t + TIMEOUTS.setup,
       softCapAt: null,
@@ -107,17 +110,15 @@ export const demoApi = {
   configure: async (id: string, input: ConfigureInput) => {
     const s = need(id);
     const spread = SPREADS[input.spread];
-    const names = (input.names ?? []).map(cleanName).filter((n): n is string => !!n);
-    if (spread.group && (names.length < GROUP_MIN || names.length > GROUP_MAX)) throw new ApiError(400, "Namen fehlen");
     s.spread = spread.id;
-    s.theme = cleanTheme(input.theme);
-    s.name = spread.group ? null : cleanName(input.name);
-    s.names = spread.group ? names : [];
-    s.cards = drawSpread(spread.id, meanings, rnd, s.names);
+    s.theme = findTag(input.tag, spread.group)?.question ?? null;
+    s.people = spread.group ? (input.people ?? GROUP_MIN) : 0;
+    s.ai = input.ai;
+    s.cards = drawSpread(spread.id, meanings, rnd, s.people);
     s.phase = "reading";
     s.softCapAt = Date.now() + spread.softCapMin * 60_000;
     s.deadline = s.softCapAt + TIMEOUTS.finish;
-    s.interpretation = interpretWithClaude({ spread: spread.id, theme: s.theme, name: s.name, names: s.names, cards: s.cards });
+    s.interpretation = interpretWithClaude({ spread: spread.id, theme: s.theme, people: s.people, cards: s.cards }, s.ai);
     return wait(view(s));
   },
   interpret: async (id: string): Promise<Interpretation> => {

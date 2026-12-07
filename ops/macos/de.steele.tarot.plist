@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Server-Autostart auf einem Mac (falls der Server auf dem Mac mini läuft).
+  Pfade anpassen, dann:
+    cp ops/macos/de.steele.tarot.plist ~/Library/LaunchAgents/
+    launchctl load -w ~/Library/LaunchAgents/de.steele.tarot.plist
+  KeepAlive startet den Server bei Absturz sofort neu, RunAtLoad nach Neustart/Anmeldung.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>de.steele.tarot</string>
+  <key>WorkingDirectory</key><string>/Users/BENUTZER/tarot-steele</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>node_modules/tsx/dist/cli.mjs</string>
+    <string>--env-file=.env</string>
+    <string>apps/server/src/main.ts</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>2</integer>
+  <key>StandardOutPath</key><string>/Users/BENUTZER/tarot-steele/logs/server.log</string>
+  <key>StandardErrorPath</key><string>/Users/BENUTZER/tarot-steele/logs/server.log</string>
+</dict>
+</plist>

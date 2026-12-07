@@ -2,13 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   GROUP_MAX,
   GROUP_MIN,
+  GROUP_SPREADS,
   GROUP_TAGS,
-  NAME_MAX_LEN,
   SINGLE_SPREADS,
   SINGLE_TAGS,
   SPREADS,
-  THEME_MAX_LEN,
   TIMEOUTS,
+  cardCount,
   type Interpretation,
   type SessionView,
   type SpreadId,
@@ -16,21 +16,31 @@ import {
 import { api, ApiError } from "./api.ts";
 import { ambient } from "./audio.ts";
 import { FLIGHT_MS, type CardVisual, type StageProps } from "./cardLayout.ts";
-import { clearFallback, initialRenderMode, rememberFallback, type RenderMode } from "./renderMode.ts";
+import { clearFallback, initialRenderMode, rememberFallback, renderReason, type RenderMode } from "./renderMode.ts";
 import { Stage2D } from "./Stage2D.tsx";
 import { SHUFFLE_MS, riffleTicks } from "./shuffle.ts";
 import { SpreadSketch } from "./SpreadSketch.tsx";
 import { RevealText } from "./RevealText.tsx";
 
+/** Inaktivität bis zum Zurücksetzen; zum Testen per ?idle=Sekunden änderbar (20–600). */
+const IDLE_MS = (() => {
+  const v = Number(new URLSearchParams(location.search).get("idle"));
+  return Number.isFinite(v) && v >= 20 && v <= 600 ? v * 1000 : TIMEOUTS.idleTouch;
+})();
+
 const Scene3D = lazy(() => import("./Scene3D.tsx").then((m) => ({ default: m.Scene3D })));
 
-type Phase = "idle" | "audience" | "spread" | "details" | "shuffle" | "reading" | "summary" | "finish" | "error";
+type Phase = "idle" | "audience" | "people" | "spread" | "theme" | "shuffle" | "reading" | "summary" | "finish" | "error";
 type Audience = "single" | "group";
 
 interface State {
   phase: Phase;
   audience: Audience;
   spread: SpreadId | null;
+  people: number;
+  tag: string | null;
+  /** Gruppen-Ritual: wie viele Personen schon auf den Stapel getippt haben */
+  taps: number;
   session: SessionView | null;
   offset: number;
   interp: Interpretation | null;
@@ -46,6 +56,9 @@ const INITIAL: State = {
   phase: "idle",
   audience: "single",
   spread: null,
+  people: 0,
+  tag: null,
+  taps: 0,
   session: null,
   offset: 0,
   interp: null,
@@ -123,16 +136,21 @@ export function App() {
   };
 
   const chooseAudience = (audience: Audience) =>
-    setState((s) => ({ ...s, audience, spread: audience === "group" ? "wir" : null, phase: audience === "group" ? "details" : "spread" }));
-  const chooseSpread = (spread: SpreadId) => setState((s) => ({ ...s, spread, phase: "details" }));
+    setState((s) => ({ ...s, audience, spread: null, people: audience === "group" ? s.people : 0, phase: audience === "group" ? "people" : "spread" }));
+  const choosePeople = (people: number) => setState((s) => ({ ...s, people, phase: "spread" }));
+  const chooseSpread = (spread: SpreadId) => setState((s) => ({ ...s, spread, phase: "theme" }));
+  // Keine Einwilligungsfrage: Es gehen nur Legung, Karten und Themen-Tag an die KI, nie Daten über Gäste.
+  // Der Server entscheidet (Key, Schalter, Budget), ob KI oder klassische Deutung.
+  const chooseTag = (tag: string | null) => void configure(tag, true);
 
-  const configure = async (theme: string | null, name: string | null, names: string[]) => {
+  const configure = async (tag: string | null, ai: boolean) => {
     if (busyRef.current || !state.session || !state.spread) return;
     (document.activeElement as HTMLElement | null)?.blur?.();
     setBusy(true);
     const id = state.session.id;
+    const group = SPREADS[state.spread].group;
     try {
-      const session = await api.configure(id, { spread: state.spread, theme, name, names });
+      const session = await api.configure(id, { spread: state.spread, tag, ai, ...(group ? { people: state.people } : {}) });
       const n = session.cards?.length ?? 0;
       setState((s) => ({
         ...withSession(s, session),
@@ -156,10 +174,18 @@ export function App() {
   const openedCount = state.openedAt.filter((t) => t >= 0).length;
   const current = drawnCount > 0 ? drawnCount - 1 : null;
 
+  const group = state.spread ? SPREADS[state.spread].group : false;
+  /** Gruppen-Ritual: Jede Person tippt einmal auf den Stapel, dann wird gemischt. */
+  const tapsNeeded = group ? state.people : 1;
   const shuffle = () => {
     if (state.phase !== "shuffle" || state.shuffleAt !== null) return;
+    if (state.taps + 1 < tapsNeeded) {
+      ambient.chime();
+      setState((s) => ({ ...s, taps: s.taps + 1 }));
+      return;
+    }
     ambient.riffle(riffleTicks());
-    setState((s) => ({ ...s, shuffleAt: performance.now() }));
+    setState((s) => ({ ...s, taps: tapsNeeded, shuffleAt: performance.now() }));
     window.setTimeout(() => {
       setState((s) => (s.phase === "shuffle" ? { ...s, shuffled: true, phase: "reading" } : s));
     }, SHUFFLE_MS);
@@ -249,7 +275,7 @@ export function App() {
 
   useEffect(() => {
     if (state.phase === "idle" || state.phase === "error" || !state.session) return;
-    if (state.phase !== "finish" && now - lastTouch.current > TIMEOUTS.idleTouch) return reset();
+    if (state.phase !== "finish" && now - lastTouch.current > IDLE_MS) return reset();
     if ((state.phase === "reading" || state.phase === "summary" || state.phase === "shuffle") && softCapLeft <= 0) void toFinish();
     else if (remaining <= -3000) reset();
   }, [now, remaining, softCapLeft, state.phase, state.session, reset, toFinish]);
@@ -301,7 +327,7 @@ export function App() {
             Abbrechen
           </button>
         )}
-        {import.meta.env.VITE_DEMO === "1" && state.phase === "idle" && <span className="demo-badge">Demo</span>}
+        {import.meta.env.VITE_DEMO === "1" && state.phase === "idle" && <span className="demo-badge">Demo · {__BUILD__} · {render === "3d" ? "3D" : `2D${renderReason ? ` (${renderReason})` : ""}`}</span>}
         <span className="spacer" />
         {inReading && cards.length > 0 && (
           <span className="progress">
@@ -315,29 +341,45 @@ export function App() {
 
       {state.phase === "idle" && <IdleScreen onBegin={begin} />}
       {state.phase === "audience" && <AudienceScreen onChoose={chooseAudience} />}
-      {state.phase === "spread" && <SpreadScreen onChoose={chooseSpread} onBack={() => setState((s) => ({ ...s, phase: "audience" }))} />}
-      {state.phase === "details" && state.spread && (
-        <DetailsScreen
-          spread={state.spread}
-          busy={busy}
-          onSubmit={configure}
-          onBack={() => setState((s) => ({ ...s, phase: s.audience === "group" ? "audience" : "spread" }))}
+      {state.phase === "spread" && (
+        <SpreadScreen
+          group={state.audience === "group"}
+          people={state.people}
+          onChoose={chooseSpread}
+          onBack={() => setState((s) => ({ ...s, phase: s.audience === "group" ? "people" : "audience" }))}
         />
+      )}
+      {state.phase === "people" && <PeopleScreen onChoose={choosePeople} onBack={() => setState((s) => ({ ...s, phase: "audience" }))} />}
+      {state.phase === "theme" && state.spread && (
+        <ThemeScreen spread={state.spread} people={state.people} busy={busy} onChoose={chooseTag} onBack={() => setState((s) => ({ ...s, phase: "spread" }))} />
       )}
       {state.phase === "shuffle" && (
         <div className="screen panel-bottom compact fade-in">
           <p className="eyebrow">{SPREADS[state.spread!].title}</p>
-          <h2>{state.shuffleAt === null ? "Atme einmal tief durch." : "Die Karten werden gemischt …"}</h2>
+          <h2>{state.shuffleAt !== null ? "Die Karten werden gemischt …" : group ? "Mischt gemeinsam." : "Atme einmal tief durch."}</h2>
           <p className="lead small">
-            {state.shuffleAt === null
-              ? state.session?.theme
-                ? `Denk an „${state.session.theme}“ und tippe dann auf den Stapel, um zu mischen.`
-                : "Denk an das, was dich gerade beschäftigt, und tippe dann auf den Stapel, um zu mischen."
-              : "Gleich ziehst du deine erste Karte."}
+            {state.shuffleAt !== null
+              ? group
+                ? "Gleich zieht ihr die erste Karte."
+                : "Gleich ziehst du deine erste Karte."
+              : group
+                ? `Jede Person tippt einmal auf den Stapel.${state.session?.theme ? ` Denkt an „${state.session.theme}“.` : ""}`
+                : state.session?.theme
+                  ? `Denk an „${state.session.theme}“ und tippe dann auf den Stapel, um zu mischen.`
+                  : "Denk an dein Thema. Tippe dann auf den Stapel zum Mischen."}
           </p>
+          {state.shuffleAt === null && group && (
+            <div className="ritual" aria-label={`${state.taps} von ${tapsNeeded}`}>
+              {Array.from({ length: tapsNeeded }, (_, i) => (
+                <span key={i} className={`ritual-dot ${i < state.taps ? "on" : ""}`}>
+                  {i + 1}
+                </span>
+              ))}
+            </div>
+          )}
           {state.shuffleAt === null && (
             <button type="button" className="cta" onClick={shuffle}>
-              Karten mischen
+              {group ? (state.taps + 1 < tapsNeeded ? `Person ${state.taps + 1}: einmal tippen` : `Person ${tapsNeeded}: mischen!`) : "Karten mischen"}
             </button>
           )}
         </div>
@@ -381,17 +423,26 @@ function revealAll(s: State): State {
 // ---------------- Screens ----------------
 
 function IdleScreen({ onBegin }: { onBegin: () => void }) {
+  // Hinweis "mit KI" nur, wenn der Server wirklich eine KI nutzt (Standard für die Feier: ohne KI)
+  const [ai, setAi] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    api.health().then((h) => alive && setAi(h.ai)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   return (
     <div className="screen idle fade-in" onClick={onBegin}>
       <div className="idle-title">
-        <p className="eyebrow">Das Kristall-Observatorium</p>
+        <p className="eyebrow">Der Kartenleseraum · Winterabend</p>
         <h1>Was flüstern die Karten?</h1>
-        <p className="lead">Allein oder als Gruppe: Zieh deine Karten, eine nach der anderen.</p>
+        <p className="lead">Tippt auf den Stapel. Die Karten werden für euch gelegt, allein oder als Runde.</p>
       </div>
       <button type="button" className="cta pulse">
-        Lesung beginnen
+        Karten legen
       </button>
-      <p className="hint">Zum Spaß gedacht – mit ein bisschen Tiefe.</p>
+      <p className="hint">{ai ? "Deutung mit KI, zur Unterhaltung, keine Beratung." : "Zur Unterhaltung, keine Beratung."} Es wird nichts gespeichert.</p>
     </div>
   );
 }
@@ -399,38 +450,58 @@ function IdleScreen({ onBegin }: { onBegin: () => void }) {
 function AudienceScreen({ onChoose }: { onChoose: (a: Audience) => void }) {
   return (
     <div className="screen panel-bottom fade-in">
-      <p className="eyebrow">Willkommen im Observatorium</p>
+      <p className="eyebrow">Willkommen im Kartenleseraum</p>
       <h2>Für wen legen wir die Karten?</h2>
       <div className="choice-grid">
+        <button type="button" className="choice primary" onClick={() => onChoose("group")}>
+          <span className="choice-title">Für uns als Runde</span>
+          <span className="choice-sub">2 bis 5 Personen. Schnell und gesellig, mit einer Deutung für alle.</span>
+        </button>
         <button type="button" className="choice" onClick={() => onChoose("single")}>
           <span className="choice-title">Nur für mich</span>
-          <span className="choice-sub">Eine Person, eine Frage. Die anderen dürfen zuschauen.</span>
-        </button>
-        <button type="button" className="choice" onClick={() => onChoose("group")}>
-          <span className="choice-title">Für uns als Gruppe</span>
-          <span className="choice-sub">2 bis 5 Personen. Jede zieht eine Karte, dazu zwei gemeinsame.</span>
+          <span className="choice-sub">Eine Person, die anderen schauen zu. Kurze und lange Legungen.</span>
         </button>
       </div>
     </div>
   );
 }
 
-function SpreadScreen({ onChoose, onBack }: { onChoose: (s: SpreadId) => void; onBack: () => void }) {
+function PeopleScreen({ onChoose, onBack }: { onChoose: (n: number) => void; onBack: () => void }) {
+  const counts = Array.from({ length: GROUP_MAX - GROUP_MIN + 1 }, (_, i) => GROUP_MIN + i);
+  return (
+    <div className="screen panel-bottom fade-in">
+      <h2>Wie viele seid ihr?</h2>
+      <div className="count-grid">
+        {counts.map((n) => (
+          <button key={n} type="button" className="count" onClick={() => onChoose(n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="link" onClick={onBack}>
+        ← zurück
+      </button>
+    </div>
+  );
+}
+
+function SpreadScreen({ group, people, onChoose, onBack }: { group: boolean; people: number; onChoose: (s: SpreadId) => void; onBack: () => void }) {
+  const list = group ? GROUP_SPREADS : SINGLE_SPREADS;
   return (
     <div className="screen panel-bottom tall fade-in">
-      <h2>Welche Legung ruft dich?</h2>
-      <p className="lead small">Jede Legung stellt eine andere Frage an die Karten.</p>
+      <h2>{group ? "Welche Legung möchtet ihr?" : "Welche Legung möchtest du?"}</h2>
+      <p className="lead small">Die erste ist die schnellste.</p>
       <div className="spread-list">
-        {SINGLE_SPREADS.map((id) => {
+        {list.map((id) => {
           const s = SPREADS[id];
           return (
             <button key={id} type="button" className="spread-card" onClick={() => onChoose(id)}>
-              <SpreadSketch spread={id} />
+              <SpreadSketch spread={id} people={people} />
               <span className="spread-text">
                 <span className="spread-title">{s.title}</span>
                 <span className="spread-desc">{s.description}</span>
                 <span className="spread-meta">
-                  {s.positions.length} Karten · {s.minutes} · {s.goodFor}
+                  {cardCount(id, people)} Karten · {s.minutes} · {s.goodFor}
                 </span>
               </span>
             </button>
@@ -444,93 +515,70 @@ function SpreadScreen({ onChoose, onBack }: { onChoose: (s: SpreadId) => void; o
   );
 }
 
-function DetailsScreen({
+function ThemeScreen({
   spread,
+  people,
   busy,
-  onSubmit,
+  onChoose,
   onBack,
 }: {
   spread: SpreadId;
+  people: number;
   busy: boolean;
-  onSubmit: (theme: string | null, name: string | null, names: string[]) => void;
+  onChoose: (tag: string | null) => void;
   onBack: () => void;
 }) {
   const def = SPREADS[spread];
-  const [theme, setTheme] = useState("");
-  const [name, setName] = useState("");
-  const [names, setNames] = useState<string[]>(["", ""]);
   const tags = def.group ? GROUP_TAGS : SINGLE_TAGS;
-  const filledNames = names.map((n) => n.trim()).filter(Boolean);
-  const canSubmit = !def.group || (filledNames.length >= GROUP_MIN && filledNames.length <= GROUP_MAX);
+  const [more, setMore] = useState(false);
+
+  if (more)
+    return (
+      <div className="screen panel-bottom full fade-in" key="more">
+        <p className="eyebrow">Alle Themen</p>
+        <h2>{def.group ? "Welches Thema wählt ihr?" : "Welches Thema wählst du?"}</h2>
+        <div className="tag-grid more-grid">
+          {tags.map((t) => (
+            <button key={t.id} type="button" className={`tag ${t.featured ? "featured" : ""}`} disabled={busy} onClick={() => onChoose(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="row">
+          <button type="button" className="secondary" onClick={() => setMore(false)}>
+            Zurück
+          </button>
+          <button type="button" className="cta" disabled={busy} onClick={() => onChoose(null)}>
+            Ohne Thema weiter
+          </button>
+        </div>
+      </div>
+    );
 
   return (
-    <div className="screen panel-bottom tall fade-in">
+    <div className="screen panel-bottom tall fade-in" key="main">
       <p className="eyebrow">
-        {def.title} · {def.group ? `${filledNames.length || 2}+2 Karten` : `${def.positions.length} Karten`}
+        {def.title} · {cardCount(spread, people)} Karten
       </p>
-      {def.group ? (
-        <>
-          <h2>Wer ist dabei?</h2>
-          <div className="names">
-            {names.map((n, i) => (
-              <input
-                key={i}
-                className="text-input"
-                value={n}
-                maxLength={NAME_MAX_LEN}
-                placeholder={`Vorname ${i + 1}`}
-                autoComplete="off"
-                onChange={(e) => setNames((arr) => arr.map((x, j) => (j === i ? e.target.value : x)))}
-              />
-            ))}
-            {names.length < GROUP_MAX && (
-              <button type="button" className="secondary small" onClick={() => setNames((a) => [...a, ""])}>
-                + Person
-              </button>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          <h2>Was bewegt dich?</h2>
-          <input
-            className="text-input name-input"
-            value={name}
-            maxLength={NAME_MAX_LEN}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Dein Vorname (optional)"
-            autoComplete="off"
-          />
-        </>
-      )}
-      <input
-        className="text-input"
-        value={theme}
-        maxLength={THEME_MAX_LEN}
-        onChange={(e) => setTheme(e.target.value)}
-        placeholder={def.group ? "Eure Frage (optional)" : "Deine Frage oder ein Thema (optional)"}
-        autoComplete="off"
-        spellCheck={false}
-      />
-      <div className="tags">
-        {tags.map((t) => (
-          <button key={t.label} type="button" className={`tag ${theme === t.question ? "on" : ""}`} onClick={() => setTheme(theme === t.question ? "" : t.question)}>
-            {t.label}
-          </button>
-        ))}
+      <h2>{def.group ? "Welches Thema wählt ihr?" : "Welches Thema wählst du?"}</h2>
+      <div className="tag-grid">
+        {tags
+          .filter((t) => t.featured)
+          .map((t) => (
+            <button key={t.id} type="button" className="tag" disabled={busy} onClick={() => onChoose(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        <button type="button" className="tag tag-more" onClick={() => setMore(true)}>
+          Mehr Themen ›
+        </button>
       </div>
-      <p className="hint left">Namen und Thema werden nach der Lesung sofort vergessen.</p>
       <div className="row">
         <button type="button" className="secondary" onClick={onBack}>
           Zurück
         </button>
-        <button
-          type="button"
-          className="cta"
-          disabled={busy || !canSubmit}
-          onClick={() => onSubmit(theme.trim() || null, name.trim() || null, filledNames)}
-        >
-          Weiter
+        <button type="button" className="cta" disabled={busy} onClick={() => onChoose(null)}>
+          Ohne Thema weiter
         </button>
       </div>
     </div>
@@ -539,9 +587,9 @@ function DetailsScreen({
 
 function drawLabel(state: State, index: number): string {
   const card = state.session!.cards![index]!;
-  if (state.spread === "wir") {
-    const who = state.session!.names.find((n) => card.position.startsWith(`${n}:`));
-    return who ? `${who}, zieh deine Karte` : "Gemeinsame Karte ziehen";
+  if (state.spread && SPREADS[state.spread].group) {
+    const who = card.position.match(/^Person (\d)/);
+    return who ? `Person ${who[1]}, zieh deine Karte` : "Gemeinsame Karte ziehen";
   }
   return index === 0 ? "Erste Karte ziehen" : "Nächste Karte ziehen";
 }
@@ -643,7 +691,7 @@ function ReadingPanel({
         </button>
       ) : (
         <button type="button" className="cta" onClick={onSummary}>
-          Das Gesamtbild ansehen
+          Alle Karten zusammen ansehen
         </button>
       )}
       {drawnCount < total && isCurrent && (
@@ -687,7 +735,7 @@ function SummaryPanel({
           <p className="detail-text">{state.interp?.cards[state.focus] ?? `${c.hint} ${c.detail}`}</p>
         </div>
         <button type="button" className="secondary wide" onClick={onCloseFocus}>
-          Zurück zum Gesamtbild
+          Zurück zur Übersicht
         </button>
       </div>
     );
@@ -696,7 +744,7 @@ function SummaryPanel({
     <div className="screen panel-bottom reading fade-in">
       {softWarn && <SoftWarn />}
       <div className="reading-scroll">
-        <p className="eyebrow">Das Gesamtbild</p>
+        <p className="eyebrow">Alle Karten zusammen</p>
         {state.interp ? (
           <>
             <p className="motto">{state.interp.motto}</p>
@@ -718,20 +766,20 @@ function SummaryPanel({
           Beenden
         </button>
       </div>
-      {secondsLeft !== null && <p className="hint">Das Observatorium ruht wieder in {secondsLeft} s.</p>}
+      {secondsLeft !== null && <p className="hint">Die Kerzen werden neu entzündet in {secondsLeft} s.</p>}
     </div>
   );
 }
 
 function SoftWarn() {
-  return <div className="softcap">Die Sterne ziehen weiter – gleich ist eure Zeit um.</div>;
+  return <div className="softcap">Gleich ist eure Zeit um.</div>;
 }
 
 function ErrorScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen center fade-in">
-      <h2>Die Sterne sind kurz verhangen.</h2>
-      <p className="lead small">Etwas hat nicht geklappt. Gleich geht es von vorne los.</p>
+      <h2>Kurz hat etwas nicht geklappt.</h2>
+      <p className="lead small">Gleich geht es von vorne los.</p>
       <button type="button" className="cta" onClick={onBack}>
         Zurück zum Anfang
       </button>

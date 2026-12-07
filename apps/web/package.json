@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo",
+    "build:demo-ohne-ki": "VITE_DEMO=1 VITE_DEMO_AI=0 vite build --outDir dist-demo",
     "preview": "vite preview",
     "test": "echo 'web: siehe e2e-Durchlauf in docs'",
     "typecheck": "tsc -p ."

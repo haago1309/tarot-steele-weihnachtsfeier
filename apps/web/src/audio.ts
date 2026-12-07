@@ -11,7 +11,7 @@ class Ambient {
   muted = load("tarot.muted") === "1";
   private listeners = new Set<(m: boolean) => void>();
 
-  readonly volume = 0.22;
+  readonly volume = 0.12;
 
   ensureStarted() {
     if (this.ctx) {

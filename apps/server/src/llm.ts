@@ -1,4 +1,14 @@
-/** Schmale LLM-Schnittstelle. Anbieter per Env `LLM_PROVIDER` (anthropic | openai | none). */
+/**
+ * Schmale LLM-Schnittstelle. Anbieter per Env `LLM_PROVIDER` (anthropic | openai | none, Standard: none).
+ * Der Key bleibt in diesem Modul; Fehlermeldungen enthalten nur den HTTP-Status, nie Antworttexte oder Header.
+ */
+
+export class LlmHttpError extends Error {
+  constructor(public status: number) {
+    super(`LLM HTTP ${status}`);
+    this.name = "LlmHttpError";
+  }
+}
 
 export interface LlmRequest {
   system: string;
@@ -15,7 +25,8 @@ export interface Llm {
 type Env = Record<string, string | undefined>;
 
 export function createLlm(env: Env, fetchImpl: typeof fetch = fetch): Llm | null {
-  const provider = (env.LLM_PROVIDER ?? "anthropic").toLowerCase();
+  // Standard für die Feier: ohne KI. Nur ein ausdrückliches LLM_PROVIDER=anthropic|openai schaltet sie ein.
+  const provider = (env.LLM_PROVIDER ?? "none").toLowerCase();
   const key = env.LLM_API_KEY;
   if (provider === "none" || !key) return null;
 
@@ -40,7 +51,7 @@ export function createLlm(env: Env, fetchImpl: typeof fetch = fetch): Llm | null
             messages: [{ role: "user", content: user }],
           }),
         });
-        if (!res.ok) throw new Error(`Anthropic ${res.status}: ${(await res.text()).slice(0, 200)}`);
+        if (!res.ok) throw new LlmHttpError(res.status);
         const data = (await res.json()) as { content?: Array<{ type: string; text?: string }> };
         return (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
       },
@@ -66,7 +77,7 @@ export function createLlm(env: Env, fetchImpl: typeof fetch = fetch): Llm | null
             ],
           }),
         });
-        if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 200)}`);
+        if (!res.ok) throw new LlmHttpError(res.status);
         const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
         return data.choices?.[0]?.message?.content ?? "";
       },

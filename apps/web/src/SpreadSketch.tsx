@@ -1,11 +1,11 @@
-import { SPREADS, type SpreadId } from "@tarot/shared";
+import { positionsFor, type SpreadId } from "@tarot/shared";
 import { fitLayout } from "./layout.ts";
 
 /** Kleine Skizze, wie die Karten einer Legung liegen. */
-export function SpreadSketch({ spread }: { spread: SpreadId }) {
+export function SpreadSketch({ spread, people = 0 }: { spread: SpreadId; people?: number }) {
   const W = 64;
   const H = 64;
-  const layout = fitLayout(SPREADS[spread].positions, W - 6, H - 6);
+  const layout = fitLayout(positionsFor(spread, people), W - 6, H - 6);
   return (
     <svg className="sketch" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden>
       {layout.slots.map((s, i) => (

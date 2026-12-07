@@ -1,11 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
-  GROUP_MAX,
   GROUP_MIN,
   SPREADS,
   TIMEOUTS,
-  cleanName,
-  cleanTheme,
+  findTag,
   type ConfigureInput,
   type DrawnCard,
   type Interpretation,
@@ -20,8 +18,8 @@ interface Session {
   phase: ServerPhase;
   spread: SpreadId | null;
   theme: string | null;
-  name: string | null;
-  names: string[];
+  people: number;
+  ai: boolean;
   cards: DrawnCard[] | null;
   deadline: number;
   softCapAt: number | null;
@@ -39,15 +37,19 @@ export class SessionError extends Error {
 
 export interface SessionStoreOptions {
   now?: () => number;
-  draw: (spread: SpreadId, names: string[]) => DrawnCard[];
-  interpret: (input: ReadingInput) => Promise<Interpretation>;
+  draw: (spread: SpreadId, people: number) => DrawnCard[];
+  /** useAi = Gast hat zugestimmt; der Interpreter entscheidet zusätzlich nach Schalter und Budget */
+  interpret: (input: ReadingInput, useAi: boolean) => Promise<Interpretation>;
+  /** Kann gerade eine KI-Deutung angeboten werden? */
+  aiAvailable?: () => boolean;
   onEvent?: (event: string, id: string) => void;
 }
 
 /**
  * Hält genau EINE aktive Session im RAM (Session-Lock).
  * Ein neuer Start ersetzt eine alte – so blockiert ein Reload oder Absturz der Steele nie.
- * Alles, was nach idle geht, wird verworfen (kein Thema, keine Namen, keine Deutung bleibt liegen).
+ * Alles, was nach idle geht, wird verworfen (kein Thema, keine Karten, keine Deutung bleibt liegen).
+ * Es gibt keine Freitext-Eingaben von Gästen: nur Legung, Themen-Tag, Personenzahl und KI-Einwilligung.
  */
 export class SessionStore {
   private current: Session | null = null;
@@ -77,8 +79,8 @@ export class SessionStore {
       phase: "setup",
       spread: null,
       theme: null,
-      name: null,
-      names: [],
+      people: 0,
+      ai: false,
       cards: null,
       deadline: t + TIMEOUTS.setup,
       softCapAt: null,
@@ -93,26 +95,23 @@ export class SessionStore {
     return this.view(this.require(id));
   }
 
-  /** Legung, Thema und Namen festlegen, Karten ziehen und die Deutung im Hintergrund starten. */
+  /** Legung, Thema und Personenzahl festlegen, Karten ziehen und die Deutung im Hintergrund starten. */
   configure(id: string, input: ConfigureInput): SessionView {
     const s = this.require(id, ["setup"]);
     const spread = SPREADS[input.spread];
-    const names = (input.names ?? []).map(cleanName).filter((n): n is string => !!n);
-    if (spread.group && (names.length < GROUP_MIN || names.length > GROUP_MAX))
-      throw new SessionError(400, `Die Wir-Legung braucht ${GROUP_MIN} bis ${GROUP_MAX} Namen`);
-
     s.spread = spread.id;
-    s.theme = cleanTheme(input.theme);
-    s.name = spread.group ? null : cleanName(input.name);
-    s.names = spread.group ? names : [];
-    s.cards = this.opts.draw(spread.id, s.names);
+    s.theme = findTag(input.tag, spread.group)?.question ?? null;
+    s.people = spread.group ? (input.people ?? GROUP_MIN) : 0;
+    s.ai = input.ai && (this.opts.aiAvailable?.() ?? true);
+    s.cards = this.opts.draw(spread.id, s.people);
     s.phase = "reading";
     s.softCapAt = this.now() + spread.softCapMin * 60_000;
     s.deadline = s.softCapAt + TIMEOUTS.finish;
 
-    const input2: ReadingInput = { spread: spread.id, theme: s.theme, name: s.name, names: s.names, cards: s.cards };
-    s.interpretation = this.opts.interpret(input2);
+    const reading: ReadingInput = { spread: spread.id, theme: s.theme, people: s.people, cards: s.cards };
+    s.interpretation = this.opts.interpret(reading, s.ai);
     s.interpretation.catch(() => {}); // nie unbehandelt
+    this.opts.onEvent?.(s.ai ? "configure:ki" : "configure:klassisch", s.id);
     return this.view(s);
   }
 
@@ -134,6 +133,10 @@ export class SessionStore {
     if (s.phase === "setup") throw new SessionError(409, "Finish erst nach dem Zug");
     this.toFinish(s, "end");
     return this.view(s);
+  }
+
+  get aiAvailable(): boolean {
+    return this.opts.aiAvailable?.() ?? false;
   }
 
   get active(): boolean {
@@ -168,8 +171,8 @@ export class SessionStore {
       phase: s.phase,
       spread: s.spread,
       theme: s.theme,
-      name: s.name,
-      names: s.names,
+      people: s.people,
+      ai: s.ai,
       cards: s.cards,
       deadline: s.deadline,
       softCapAt: s.softCapAt,

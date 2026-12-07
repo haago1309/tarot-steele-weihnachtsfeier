@@ -1,0 +1,392 @@
+{
+  "major-00": {
+    "keyword": "Aufbruch",
+    "upright": "Ein neuer Anfang ruft. Vertraue der Neugier und geh den ersten Schritt, auch ohne den ganzen Weg zu kennen.",
+    "reversed": "Leichtsinn oder Zögern bremst dich. Prüfe, ob du gerade springst, um nicht hinsehen zu müssen."
+  },
+  "major-01": {
+    "keyword": "Wille",
+    "upright": "Du hast alles, was du brauchst. Bündle deine Fähigkeiten und setze deine Absicht bewusst um.",
+    "reversed": "Kraft verpufft oder wird zum Trick. Frag dich, wo du dich selbst oder andere gerade täuschst."
+  },
+  "major-02": {
+    "keyword": "Intuition",
+    "upright": "Die Antwort liegt schon in dir. Werde still und hör auf die leise innere Stimme.",
+    "reversed": "Du überhörst dein Bauchgefühl. Zu viel Lärm von außen verdeckt, was du eigentlich längst weißt."
+  },
+  "major-03": {
+    "keyword": "Fülle",
+    "upright": "Etwas wächst und will genährt werden. Gönn dir Sinnlichkeit, Fürsorge und kreative Fruchtbarkeit.",
+    "reversed": "Du gibst mehr, als du bekommst. Sorge zuerst für dich, sonst trocknet die Quelle aus."
+  },
+  "major-04": {
+    "keyword": "Struktur",
+    "upright": "Ordnung und klare Grenzen geben Halt. Übernimm Verantwortung und baue ein festes Fundament.",
+    "reversed": "Kontrolle wird zur Starre. Wo Regeln nur noch Macht sichern, darf etwas weicher werden."
+  },
+  "major-05": {
+    "keyword": "Tradition",
+    "upright": "Bewährtes Wissen und gute Lehrer weisen den Weg. Gemeinschaft und Rituale stärken dich.",
+    "reversed": "Alte Regeln passen nicht mehr. Es ist Zeit, eigene Überzeugungen zu prüfen statt nur zu folgen."
+  },
+  "major-06": {
+    "keyword": "Wahl",
+    "upright": "Eine Herzensentscheidung steht an. Wähle, was mit deinen Werten im Einklang ist.",
+    "reversed": "Herz und Kopf ziehen in verschiedene Richtungen. Eine Verbindung braucht Ehrlichkeit, um zu halten."
+  },
+  "major-07": {
+    "keyword": "Willenskraft",
+    "upright": "Mit Fokus und Entschlossenheit kommst du voran. Halte die Zügel fest und lenke selbst.",
+    "reversed": "Du fährst in alle Richtungen zugleich. Erst wenn du dich festlegst, gewinnst du wieder Fahrt."
+  },
+  "major-08": {
+    "keyword": "Sanfte Stärke",
+    "upright": "Wahre Kraft ist geduldig und mitfühlend. Zähme das Wilde mit Ruhe statt mit Druck.",
+    "reversed": "Selbstzweifel nagen an dir. Du bist stärker, als dein innerer Kritiker behauptet."
+  },
+  "major-09": {
+    "keyword": "Rückzug",
+    "upright": "Zeit für Innenschau. Ein Schritt zurück bringt das Licht, das du suchst.",
+    "reversed": "Rückzug wird zur Isolation. Vielleicht ist jetzt ein Gespräch wertvoller als weiteres Grübeln."
+  },
+  "major-10": {
+    "keyword": "Wandel",
+    "upright": "Das Rad dreht sich, eine Wende kommt in Gang. Nutze den Schwung des Moments.",
+    "reversed": "Es fühlt sich an, als läge alles außerhalb deiner Kontrolle. Achte auf das, was du doch beeinflussen kannst."
+  },
+  "major-11": {
+    "keyword": "Klarheit",
+    "upright": "Ursache und Wirkung werden sichtbar. Entscheide fair und steh zu den Folgen.",
+    "reversed": "Etwas ist aus dem Gleichgewicht. Prüfe, wo du dir selbst oder anderen gegenüber unehrlich bist."
+  },
+  "major-12": {
+    "keyword": "Perspektive",
+    "upright": "Loslassen und innehalten öffnet einen neuen Blickwinkel. Warten ist hier kein Stillstand.",
+    "reversed": "Du hängst fest und opferst dich ohne Sinn. Es ist Zeit, die Lage aktiv zu verändern."
+  },
+  "major-13": {
+    "keyword": "Ende und Neubeginn",
+    "upright": "Etwas Altes darf gehen, damit Neues Platz hat. Diese Karte steht für Verwandlung, nicht für Unheil.",
+    "reversed": "Du hältst an etwas fest, das schon vorbei ist. Das Loslassen tut weniger weh als das Festklammern."
+  },
+  "major-14": {
+    "keyword": "Ausgleich",
+    "upright": "Geduld und das rechte Maß bringen Heilung. Verbinde Gegensätze zu etwas Neuem.",
+    "reversed": "Etwas ist im Übermaß. Finde zurück in deinen eigenen Rhythmus."
+  },
+  "major-15": {
+    "keyword": "Bindung",
+    "upright": "Schau hin, was dich festhält: Gewohnheiten, Begierden, Abhängigkeiten. Erkennen ist der erste Schritt.",
+    "reversed": "Die Ketten lockern sich. Du merkst, dass du freier bist, als du dachtest."
+  },
+  "major-16": {
+    "keyword": "Umbruch",
+    "upright": "Ein Kartenhaus fällt, Wahrheiten kommen ans Licht. Was danach steht, ist echt.",
+    "reversed": "Ein Umbruch kündigt sich an oder wird hinausgezögert. Weniger Widerstand macht ihn leichter."
+  },
+  "major-17": {
+    "keyword": "Hoffnung",
+    "upright": "Nach dem Sturm kehrt Zuversicht zurück. Vertrau darauf, dass du geführt wirst.",
+    "reversed": "Die Hoffnung ist leise geworden. Kleine Lichtblicke sind da, wenn du nach ihnen suchst."
+  },
+  "major-18": {
+    "keyword": "Unbewusstes",
+    "upright": "Nicht alles ist, wie es scheint. Träume und Ahnungen zeigen dir den Weg durch die Nacht.",
+    "reversed": "Nebel lichtet sich, Ängste verlieren an Macht. Was verborgen war, wird klarer."
+  },
+  "major-19": {
+    "keyword": "Freude",
+    "upright": "Wärme, Erfolg und Lebensfreude. Zeig dich so, wie du bist.",
+    "reversed": "Die Sonne ist hinter Wolken, aber nicht weg. Erlaube dir, kleine Freuden zu feiern."
+  },
+  "major-20": {
+    "keyword": "Erwachen",
+    "upright": "Ein innerer Ruf wird laut. Zieh Bilanz und steh zu deiner Bestimmung.",
+    "reversed": "Du überhörst den Ruf aus Angst vor dem Urteil. Sei milder mit dir selbst."
+  },
+  "major-21": {
+    "keyword": "Vollendung",
+    "upright": "Ein Kreis schließt sich. Feier das Erreichte, bevor der nächste Zyklus beginnt.",
+    "reversed": "Der letzte Schritt fehlt noch. Bring zu Ende, was du angefangen hast."
+  },
+  "staebe-01": {
+    "keyword": "Funke",
+    "upright": "Eine zündende Idee oder neue Leidenschaft entsteht. Greif zu, solange das Feuer brennt.",
+    "reversed": "Der Funke will nicht recht überspringen. Vielleicht braucht die Idee mehr Klarheit oder Geduld."
+  },
+  "staebe-02": {
+    "keyword": "Planung",
+    "upright": "Du stehst am Ausgangspunkt mit der Welt vor dir. Plane mutig über den Horizont hinaus.",
+    "reversed": "Angst vor dem Unbekannten hält dich im Vertrauten. Ein kleiner Schritt reicht für den Anfang."
+  },
+  "staebe-03": {
+    "keyword": "Weitblick",
+    "upright": "Erste Erfolge zeigen sich, die Schiffe sind unterwegs. Schau nach vorn und erweitere deinen Radius.",
+    "reversed": "Verzögerungen bremsen deine Pläne. Bleib flexibel und rechne mit Umwegen."
+  },
+  "staebe-04": {
+    "keyword": "Feier",
+    "upright": "Ein stabiler Ort, ein Grund zum Feiern. Genieß Gemeinschaft und Heimat.",
+    "reversed": "Die Feier fällt kleiner aus oder Spannungen trüben sie. Harmonie braucht gerade etwas Pflege."
+  },
+  "staebe-05": {
+    "keyword": "Reibung",
+    "upright": "Viele Stimmen, viel Gerangel. Konkurrenz kann dich schärfen, wenn sie fair bleibt.",
+    "reversed": "Konflikte werden vermieden oder schwelen weiter. Ein offenes Wort klärt mehr als Ausweichen."
+  },
+  "staebe-06": {
+    "keyword": "Anerkennung",
+    "upright": "Du wirst gesehen und gefeiert. Erfolg und Rückenwind begleiten dich.",
+    "reversed": "Applaus bleibt aus oder fühlt sich hohl an. Dein Wert hängt nicht am Urteil anderer."
+  },
+  "staebe-07": {
+    "keyword": "Standhaftigkeit",
+    "upright": "Verteidige, wofür du stehst. Du hast die bessere Position.",
+    "reversed": "Du bist müde vom Verteidigen. Frag dich, welche Kämpfe es wirklich wert sind."
+  },
+  "staebe-08": {
+    "keyword": "Tempo",
+    "upright": "Dinge kommen schnell in Bewegung. Nachrichten und Entwicklungen fliegen dir zu.",
+    "reversed": "Es geht zu schnell oder stockt. Warte einen Moment, bevor du reagierst."
+  },
+  "staebe-09": {
+    "keyword": "Ausdauer",
+    "upright": "Du bist fast am Ziel. Halte durch, auch wenn du erschöpft bist.",
+    "reversed": "Misstrauen und Erschöpfung machen dich starr. Lass dir helfen, statt alles allein zu tragen."
+  },
+  "staebe-10": {
+    "keyword": "Last",
+    "upright": "Du trägst zu viel auf einmal. Erfolg kann auch Verantwortung bedeuten, die drückt.",
+    "reversed": "Zeit, Lasten abzulegen. Delegieren ist keine Schwäche."
+  },
+  "staebe-11": {
+    "keyword": "Begeisterung",
+    "upright": "Neugier und Abenteuerlust erwachen. Eine gute Nachricht oder neue Idee kündigt sich an.",
+    "reversed": "Die Begeisterung verpufft schnell. Gib deinen Ideen mehr Ausdauer."
+  },
+  "staebe-12": {
+    "keyword": "Leidenschaft",
+    "upright": "Volle Energie voraus, mutig und spontan. Folge deinem Feuer.",
+    "reversed": "Ungeduld führt zu überstürzten Entscheidungen. Erst atmen, dann losreiten."
+  },
+  "staebe-13": {
+    "keyword": "Ausstrahlung",
+    "upright": "Selbstbewusst, warm und inspirierend. Du ziehst andere mit deiner Energie an.",
+    "reversed": "Unsicherheit oder Eifersucht dämpfen dein Strahlen. Du musst nicht um Aufmerksamkeit kämpfen."
+  },
+  "staebe-14": {
+    "keyword": "Vision",
+    "upright": "Du führst mit Weitblick und Mut. Setz deine große Idee in die Tat um.",
+    "reversed": "Führung kippt in Ungeduld oder Dominanz. Gute Führung lässt anderen Raum."
+  },
+  "kelche-01": {
+    "keyword": "Herzöffnung",
+    "upright": "Neue Liebe, Mitgefühl oder kreative Fülle fließt. Öffne dein Herz.",
+    "reversed": "Gefühle sind blockiert oder werden zurückgehalten. Erlaube dir, wieder zu empfangen."
+  },
+  "kelche-02": {
+    "keyword": "Verbindung",
+    "upright": "Eine Begegnung auf Augenhöhe. Partnerschaft, Freundschaft oder Versöhnung.",
+    "reversed": "Ein Ungleichgewicht in einer Beziehung. Ein ehrliches Gespräch kann es lösen."
+  },
+  "kelche-03": {
+    "keyword": "Gemeinschaft",
+    "upright": "Feiern mit Freunden, geteilte Freude. Genieß die Leichtigkeit.",
+    "reversed": "Zu viel Trubel oder ein Gefühl des Ausgeschlossenseins. Wähle deine Gesellschaft bewusst."
+  },
+  "kelche-04": {
+    "keyword": "Überdruss",
+    "upright": "Du siehst nur, was fehlt. Ein Angebot liegt vor dir, schau genauer hin.",
+    "reversed": "Die Starre löst sich. Du bist wieder offen für neue Möglichkeiten."
+  },
+  "kelche-05": {
+    "keyword": "Trauer",
+    "upright": "Ein Verlust schmerzt. Doch zwei Kelche stehen noch, wenn du dich umdrehst.",
+    "reversed": "Der Schmerz beginnt zu heilen. Vergebung und Neuausrichtung werden möglich."
+  },
+  "kelche-06": {
+    "keyword": "Erinnerung",
+    "upright": "Nostalgie, Unschuld, alte Freundschaften. Etwas aus der Vergangenheit schenkt dir Wärme.",
+    "reversed": "Du lebst zu sehr im Gestern. Die gute alte Zeit darf dich nicht vom Heute abhalten."
+  },
+  "kelche-07": {
+    "keyword": "Tagträume",
+    "upright": "Viele Möglichkeiten locken, nicht alle sind echt. Wähle mit klarem Blick.",
+    "reversed": "Die Illusionen lichten sich. Du erkennst, was wirklich zählt."
+  },
+  "kelche-08": {
+    "keyword": "Weiterziehen",
+    "upright": "Du lässt etwas Vertrautes hinter dir, um Tieferes zu suchen. Ein mutiger Abschied.",
+    "reversed": "Du zögerst zu gehen oder kehrst immer wieder zurück. Was hält dich wirklich?"
+  },
+  "kelche-09": {
+    "keyword": "Wunscherfüllung",
+    "upright": "Zufriedenheit und Genuss. Ein Wunsch geht in Erfüllung.",
+    "reversed": "Äußerer Genuss füllt die innere Leere nicht. Frag dich, was dich wirklich nährt."
+  },
+  "kelche-10": {
+    "keyword": "Harmonie",
+    "upright": "Familiäres Glück und emotionale Erfüllung. Ein Gefühl von Zuhause.",
+    "reversed": "Das Idealbild bekommt Risse. Echtes Glück verträgt auch Unvollkommenheit."
+  },
+  "kelche-11": {
+    "keyword": "Gefühlsbotschaft",
+    "upright": "Eine zarte Nachricht, kreative Eingebung oder Einladung zum Fühlen.",
+    "reversed": "Gefühle schwanken oder werden kindisch ausgelebt. Nimm deine Empfindungen ernst, ohne dich in ihnen zu verlieren."
+  },
+  "kelche-12": {
+    "keyword": "Romantik",
+    "upright": "Ein Angebot des Herzens, Charme und Idealismus. Folge deinem Gefühl.",
+    "reversed": "Schwärmerei ohne Bodenhaftung. Prüfe, ob Worte und Taten zusammenpassen."
+  },
+  "kelche-13": {
+    "keyword": "Mitgefühl",
+    "upright": "Intuitiv, fürsorglich, emotional klug. Du verstehst, was andere fühlen.",
+    "reversed": "Du nimmst zu viel von anderen auf. Grenzen schützen dein Mitgefühl."
+  },
+  "kelche-14": {
+    "keyword": "Gelassenheit",
+    "upright": "Emotionale Reife und Ruhe auch in stürmischer See.",
+    "reversed": "Gefühle werden unterdrückt, bis sie überschwappen. Gib ihnen einen sicheren Ausdruck."
+  },
+  "schwerter-01": {
+    "keyword": "Durchbruch",
+    "upright": "Ein klarer Gedanke schneidet durch den Nebel. Wahrheit und Klarheit setzen sich durch.",
+    "reversed": "Gedanken sind verworren oder werden als Waffe benutzt. Ordne erst deinen Kopf."
+  },
+  "schwerter-02": {
+    "keyword": "Patt",
+    "upright": "Eine Entscheidung wird vermieden. Nimm die Augenbinde ab und schau hin.",
+    "reversed": "Die Blockade löst sich, doch Informationen sind noch unvollständig. Hol dir, was dir fehlt."
+  },
+  "schwerter-03": {
+    "keyword": "Herzschmerz",
+    "upright": "Ein Schmerz, der ausgesprochen werden will. Trauer reinigt.",
+    "reversed": "Die Wunde heilt langsam. Lass los, was du nicht mehr tragen musst."
+  },
+  "schwerter-04": {
+    "keyword": "Ruhe",
+    "upright": "Zeit zur Erholung. Rückzug und Stille geben neue Kraft.",
+    "reversed": "Rastlosigkeit oder erzwungene Pause. Hör auf deinen Körper, bevor er dich zwingt."
+  },
+  "schwerter-05": {
+    "keyword": "Konflikt",
+    "upright": "Ein Sieg mit bitterem Beigeschmack. Frag dich, ob es den Preis wert ist.",
+    "reversed": "Der Streit kann enden. Versöhnung ist wichtiger, als recht zu haben."
+  },
+  "schwerter-06": {
+    "keyword": "Übergang",
+    "upright": "Du verlässt unruhiges Wasser und fährst zu ruhigeren Ufern.",
+    "reversed": "Der Aufbruch stockt oder alter Ballast fährt mit. Was musst du noch zurücklassen?"
+  },
+  "schwerter-07": {
+    "keyword": "List",
+    "upright": "Strategie, Alleingang oder etwas Verdecktes. Prüfe, wem du vertraust.",
+    "reversed": "Heimlichkeiten kommen ans Licht. Ehrlichkeit entlastet."
+  },
+  "schwerter-08": {
+    "keyword": "Gefangene Gedanken",
+    "upright": "Du fühlst dich gefangen, doch die Fesseln sind locker. Der Ausweg ist näher, als du denkst.",
+    "reversed": "Die Selbstbefreiung beginnt. Du erkennst neue Optionen."
+  },
+  "schwerter-09": {
+    "keyword": "Sorge",
+    "upright": "Nächtliche Ängste und Grübeln. Vieles ist im Kopf größer als in der Realität.",
+    "reversed": "Die Angst lässt nach. Teile deine Sorgen, dann verlieren sie an Gewicht."
+  },
+  "schwerter-10": {
+    "keyword": "Tiefpunkt",
+    "upright": "Ein schmerzhaftes Ende. Doch am Horizont dämmert schon ein neuer Tag.",
+    "reversed": "Das Schlimmste ist überstanden. Jetzt beginnt die Erholung."
+  },
+  "schwerter-11": {
+    "keyword": "Wachsamkeit",
+    "upright": "Neugier, Wissensdurst und ein wacher Geist. Stell Fragen.",
+    "reversed": "Klatsch oder vorschnelle Worte. Denk nach, bevor du sprichst."
+  },
+  "schwerter-12": {
+    "keyword": "Entschlossenheit",
+    "upright": "Schnell, direkt, zielstrebig. Du stürmst für deine Überzeugung voran.",
+    "reversed": "Hast und Härte verletzen. Nicht jedes Ziel rechtfertigt jedes Tempo."
+  },
+  "schwerter-13": {
+    "keyword": "Klarsicht",
+    "upright": "Unabhängig und ehrlich, mit klarem Urteil aus Erfahrung.",
+    "reversed": "Klarheit wird zu Kälte. Lass auch das Herz mitreden."
+  },
+  "schwerter-14": {
+    "keyword": "Urteilskraft",
+    "upright": "Logik, Fairness und geistige Autorität. Entscheide mit kühlem Kopf.",
+    "reversed": "Macht des Verstandes wird missbraucht. Achte darauf, gerecht statt rechthaberisch zu sein."
+  },
+  "muenzen-01": {
+    "keyword": "Chance",
+    "upright": "Eine greifbare Gelegenheit: Geld, Gesundheit oder ein solides Projekt beginnt.",
+    "reversed": "Eine Chance wird verpasst oder steht auf wackligem Grund. Prüfe die Basis."
+  },
+  "muenzen-02": {
+    "keyword": "Balance",
+    "upright": "Du jonglierst mehrere Dinge. Mit Leichtigkeit gelingt der Ausgleich.",
+    "reversed": "Zu viele Bälle in der Luft. Setz Prioritäten, bevor etwas fällt."
+  },
+  "muenzen-03": {
+    "keyword": "Zusammenarbeit",
+    "upright": "Gemeinsam entsteht etwas Gutes. Dein Können wird anerkannt.",
+    "reversed": "Teamarbeit hakt. Klare Rollen helfen weiter."
+  },
+  "muenzen-04": {
+    "keyword": "Festhalten",
+    "upright": "Sicherheit durch Bewahren. Doch wer zu fest hält, kann nichts empfangen.",
+    "reversed": "Du lockerst den Griff. Großzügigkeit öffnet neue Türen."
+  },
+  "muenzen-05": {
+    "keyword": "Mangel",
+    "upright": "Eine Zeit der Knappheit oder des Ausgeschlossenseins. Hilfe ist näher, als du glaubst.",
+    "reversed": "Die schwere Zeit geht zu Ende. Nimm angebotene Unterstützung an."
+  },
+  "muenzen-06": {
+    "keyword": "Großzügigkeit",
+    "upright": "Geben und Nehmen im Fluss. Teile, was du hast.",
+    "reversed": "Ein Ungleichgewicht beim Geben. Achte auf versteckte Bedingungen."
+  },
+  "muenzen-07": {
+    "keyword": "Geduld",
+    "upright": "Die Saat wächst. Bewerte deinen Fortschritt und warte auf die Ernte.",
+    "reversed": "Ungeduld oder Arbeit ohne Ertrag. Prüfe, ob du am richtigen Feld arbeitest."
+  },
+  "muenzen-08": {
+    "keyword": "Handwerk",
+    "upright": "Fleiß und Übung machen den Meister. Vertiefe dein Können.",
+    "reversed": "Routine ohne Sinn oder Perfektionismus. Wofür arbeitest du eigentlich?"
+  },
+  "muenzen-09": {
+    "keyword": "Unabhängigkeit",
+    "upright": "Du genießt die Früchte deiner Arbeit. Selbstständigkeit und Wohlstand.",
+    "reversed": "Abhängigkeit oder Überarbeitung trüben den Genuss. Gönn dir Ruhe."
+  },
+  "muenzen-10": {
+    "keyword": "Vermächtnis",
+    "upright": "Langfristige Sicherheit, Familie, Erbe. Etwas Bleibendes entsteht.",
+    "reversed": "Streit um Besitz oder brüchige Fundamente. Was willst du wirklich weitergeben?"
+  },
+  "muenzen-11": {
+    "keyword": "Lernbereitschaft",
+    "upright": "Ein neues Lernfeld oder eine praktische Chance. Fang klein und konkret an.",
+    "reversed": "Pläne bleiben Pläne. Ein erster praktischer Schritt fehlt."
+  },
+  "muenzen-12": {
+    "keyword": "Beständigkeit",
+    "upright": "Langsam, aber sicher. Verlässlichkeit bringt dich ans Ziel.",
+    "reversed": "Stillstand durch zu viel Vorsicht. Ein bisschen Risiko darf sein."
+  },
+  "muenzen-13": {
+    "keyword": "Fürsorge",
+    "upright": "Bodenständig, nährend und praktisch. Du schaffst ein sicheres Zuhause.",
+    "reversed": "Selbstvernachlässigung im Dienst an anderen. Sorge auch für dich."
+  },
+  "muenzen-14": {
+    "keyword": "Wohlstand",
+    "upright": "Erfolg, Sicherheit und kluge Führung im Materiellen.",
+    "reversed": "Gier oder Sturheit. Besitz allein macht nicht reich."
+  }
+}

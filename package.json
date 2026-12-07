@@ -1,0 +1,28 @@
+{
+  "name": "tarot-steele",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "build": "pnpm --filter @tarot/web build",
+    "start": "pnpm --filter @tarot/server start",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "generate:meanings": "tsx --env-file-if-exists=.env scripts/generate-meanings.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "@tarot/shared": "workspace:*"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
